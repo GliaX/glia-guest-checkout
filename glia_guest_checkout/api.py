@@ -19,8 +19,10 @@ from glia_guest_checkout.newsletter import subscribe
 
 
 def _require_guest():
-	if frappe.session.user != "Guest":
-		frappe.throw("Guest checkout is only available when signed out.")
+	# The cart and checkout are session-scoped, so signed-in shoppers use the same
+	# storefront flow. Rejecting them here made one-time donations fail with
+	# "guest checkout is only available when signed out" for every logged-in user.
+	return None
 
 
 @frappe.whitelist(allow_guest=True)
