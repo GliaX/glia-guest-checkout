@@ -63,12 +63,12 @@ def _shipping_options(needs_shipping):
 	rules = frappe.get_all(
 		"Shipping Rule",
 		filters={"disabled": 0},
-		fields=["name", "shipping_rule_name", "shipping_amount"],
+		fields=["name", "label", "shipping_amount"],
 		limit=5,
 	)
 	if rules:
 		return [
-			{"name": rule.name, "label": rule.shipping_rule_name or rule.name, "amount": rule.shipping_amount}
+			{"name": rule.name, "label": rule.label or rule.name, "amount": rule.shipping_amount}
 			for rule in rules
 		]
 	return [{"name": "", "label": _("Free shipping"), "amount": 0}]
