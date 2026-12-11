@@ -4,6 +4,7 @@ Cart -> /checkout (this page) -> payment screen (Stripe) -> thank you.
 """
 
 import frappe
+from frappe import _
 
 from glia_guest_checkout.cart import get_cart
 from glia_guest_checkout.taxes import is_taxable
@@ -26,7 +27,7 @@ def get_context(context):
 
 	context.cart = cart
 	context.provinces = PROVINCES
-	context.needs_shipping = any(is_taxable(item.item_code) for item in cart.get("items", []))
+	context.needs_shipping = any(is_taxable(item.get("item_code")) for item in cart.get("items", []))
 
 	user = frappe.session.user
 	if user and user != "Guest":
