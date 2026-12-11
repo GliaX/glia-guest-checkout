@@ -225,36 +225,35 @@
 				.catch(function (error) { showToast(error.message || "Something went wrong.", { type: "error" }); });
 		});
 
-		var form = document.getElementById("guest-checkout-form");
-		if (form) {
-			form.addEventListener("submit", function (event) {
-				event.preventDefault();
-				var errorBox = document.getElementById("guest-checkout-error");
-				var button = form.querySelector("button[type=submit]");
-				if (errorBox) { errorBox.hidden = true; errorBox.textContent = ""; }
-
-				var values = {};
-				new FormData(form).forEach(function (value, key) { values[key] = value; });
-				var country = String(values.country || "Canada").trim().toLowerCase();
-				var isCanada = ["canada", "ca", "can"].indexOf(country) !== -1;
-				if (isCanada && !String(values.state || "").trim()) {
-					if (errorBox) { errorBox.hidden = false; errorBox.textContent = "Please choose your province so we can apply the correct tax."; }
-					return;
-				}
-				if (button) { button.disabled = true; button.textContent = "Redirecting to payment…"; }
-
-				call("glia_guest_checkout.api.guest_checkout", values)
-					.then(function (result) {
-						window.location.href = result.payment_url;
-					})
-					.catch(function (error) {
-						if (button) { button.disabled = false; button.textContent = "Continue to payment"; }
-						if (errorBox) { errorBox.hidden = false; errorBox.textContent = error.message; }
-					});
-			});
-		}
-
 		loadCart();
+	}
+
+	function bindCheckoutPage() {
+		var form = document.getElementById("store-checkout-form");
+		if (!form) return;
+		form.addEventListener("submit", function (event) {
+			event.preventDefault();
+			var errorBox = document.getElementById("guest-checkout-error");
+			var button = form.querySelector("button[type=submit]");
+			if (errorBox) { errorBox.hidden = true; errorBox.textContent = ""; }
+
+			var values = {};
+			new FormData(form).forEach(function (value, key) { values[key] = value; });
+			var country = String(values.country || "Canada").trim().toLowerCase();
+			var isCanada = ["canada", "ca", "can"].indexOf(country) !== -1;
+			if (isCanada && values.state !== undefined && !String(values.state || "").trim()) {
+				if (errorBox) { errorBox.hidden = false; errorBox.textContent = "Please choose your province so we can apply the correct tax."; }
+				return;
+			}
+			if (button) { button.disabled = true; button.textContent = "Redirecting to payment…"; }
+
+			call("glia_guest_checkout.api.guest_checkout", values)
+				.then(function (result) { window.location.href = result.payment_url; })
+				.catch(function (error) {
+					if (button) { button.disabled = false; button.textContent = "Continue to payment"; }
+					if (errorBox) { errorBox.hidden = false; errorBox.textContent = error.message; }
+				});
+		});
 	}
 
 	function boot() {
@@ -265,6 +264,7 @@
 			window.__guestCheckoutBound = true;
 			bindAddToCart();
 			if (window.location.pathname === "/guest_cart") bindCartPage();
+			if (window.location.pathname === "/checkout") bindCheckoutPage();
 		}
 	}
 

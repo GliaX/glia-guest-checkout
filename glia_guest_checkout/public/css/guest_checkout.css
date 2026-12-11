@@ -66,3 +66,46 @@
 }
 
 .guest-cart-taxnote { font-size: 13px; color: #6b7280; margin-top: 6px; }
+
+/* ---------- store checkout: cart -> shipping -> payment ---------- */
+.guest-cart-aside .guest-cart-summary-card {
+	background: var(--glia-cream); padding: 30px; border: 1px solid var(--glia-line);
+}
+.guest-cart-summary-card h2 { margin: 0 0 10px; font-size: 24px; }
+.guest-cart-summary-card .guest-cart-note { margin: 0 0 20px; }
+.guest-cart-summary-card .guest-checkout-submit { width: 100%; display: block; text-align: center; }
+.guest-cart-continue { display: inline-block; margin-top: 14px; color: var(--glia-ink-3); font-size: 14px; }
+
+.store-steps { display: flex; gap: 26px; list-style: none; padding: 0; margin: -8px 0 28px; }
+.store-steps li { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--glia-ink-3); }
+.store-steps li span {
+	width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center;
+	justify-content: center; border: 1px solid var(--glia-line); font-size: 12px; font-weight: 600;
+}
+.store-steps li.is-current { color: var(--glia-ink); font-weight: 600; }
+.store-steps li.is-current span { background: var(--glia-teal); border-color: var(--glia-teal); color: #fff; }
+
+.store-checkout-layout { grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); }
+.store-checkout-summary {
+	background: var(--glia-cream); border: 1px solid var(--glia-line); padding: 28px;
+}
+.store-checkout-summary h2 { margin: 0 0 16px; font-size: 22px; }
+.store-summary-list { list-style: none; margin: 0 0 14px; padding: 0; }
+.store-summary-list li {
+	display: flex; justify-content: space-between; gap: 14px; padding: 8px 0;
+	border-bottom: 1px solid var(--glia-line); font-size: 14px;
+}
+.store-summary-name { flex: 1 1 auto; }
+.store-summary-qty { color: var(--glia-ink-3); }
+.store-summary-row {
+	display: flex; justify-content: space-between; padding: 10px 0; font-size: 15px;
+	border-bottom: 1px solid var(--glia-line);
+}
+.store-summary-total { font-weight: 600; font-size: 17px; border-bottom: 0; }
+.store-checkout-hint { text-align: center; color: var(--glia-ink-3); font-size: 13px; margin: 10px 0 0; }
+.store-checkout-back { display: inline-block; margin-top: 12px; font-size: 14px; color: var(--glia-ink-3); }
+
+@media (max-width: 860px) {
+	.store-checkout-layout { grid-template-columns: 1fr; }
+	.store-steps { gap: 16px; }
+}

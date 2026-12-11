@@ -12,10 +12,6 @@ def get_context(context):
 
 
 def _get_context(context):
-	if frappe.session.user != "Guest":
-		frappe.local.flags.redirect_location = "/cart"
-		raise frappe.Redirect
-
 	context.no_cache = 1
 	context.title = "Your Cart"
 	context.cart = get_cart()

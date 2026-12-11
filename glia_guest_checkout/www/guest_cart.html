@@ -35,69 +35,14 @@
 					<p class="guest-cart-note">{{ _("Taxes and shipping are calculated at checkout.") }}</p>
 				</div>
 
-				<form id="guest-checkout-form" class="guest-checkout-form" novalidate>
-					<h2>{{ _("Checkout") }}</h2>
-					<p class="guest-checkout-intro">{{ _("No account needed. We will email your receipt.") }}</p>
-
-					<div class="guest-field">
-						<label for="gc-email">{{ _("Email") }}</label>
-						<input id="gc-email" name="email" type="email" required autocomplete="email">
+				<aside class="guest-cart-aside">
+					<div class="guest-cart-summary-card">
+						<h2>{{ _("Order summary") }}</h2>
+						<p class="guest-cart-note">{{ _("Taxes and shipping are confirmed on the checkout screen.") }}</p>
+						<a class="glia-btn guest-checkout-submit" href="/checkout">{{ _("Continue to checkout") }}</a>
+						<a class="guest-cart-continue" href="/all-products">{{ _("Continue shopping") }}</a>
 					</div>
-					<div class="guest-field">
-						<label for="gc-name">{{ _("Full name") }}</label>
-						<input id="gc-name" name="full_name" type="text" required autocomplete="name">
-					</div>
-					<div class="guest-field">
-						<label for="gc-address">{{ _("Address") }}</label>
-						<input id="gc-address" name="address_line1" type="text" required autocomplete="address-line1">
-					</div>
-					<div class="guest-field">
-						<label for="gc-address2">{{ _("Apartment, suite, etc.") }}</label>
-						<input id="gc-address2" name="address_line2" type="text" autocomplete="address-line2">
-					</div>
-					<div class="guest-field-row">
-						<div class="guest-field">
-							<label for="gc-city">{{ _("City") }}</label>
-							<input id="gc-city" name="city" type="text" required autocomplete="address-level2">
-						</div>
-						<div class="guest-field">
-							<label for="gc-state">{{ _("Province / State") }}</label>
-							<select id="gc-state" name="state" required autocomplete="address-level1">
-								<option value="">{{ _("Choose a province") }}</option>
-								<option value="Ontario">Ontario</option>
-								<option value="Nova Scotia">Nova Scotia</option>
-								<option value="New Brunswick">New Brunswick</option>
-								<option value="Newfoundland and Labrador">Newfoundland and Labrador</option>
-								<option value="Prince Edward Island">Prince Edward Island</option>
-								<option value="Alberta">Alberta</option>
-								<option value="Yukon">Yukon</option>
-								<option value="Northwest Territories">Northwest Territories</option>
-								<option value="Nunavut">Nunavut</option>
-								<option value="British Columbia">British Columbia</option>
-								<option value="Manitoba">Manitoba</option>
-								<option value="Saskatchewan">Saskatchewan</option>
-								<option value="Quebec">Quebec</option>
-							</select>
-						</div>
-					</div>
-					<div class="guest-field-row">
-						<div class="guest-field">
-							<label for="gc-postal">{{ _("Postal code") }}</label>
-							<input id="gc-postal" name="pincode" type="text" autocomplete="postal-code">
-						</div>
-						<div class="guest-field">
-							<label for="gc-country">{{ _("Country") }}</label>
-							<input id="gc-country" name="country" type="text" value="Canada" required autocomplete="country-name">
-						</div>
-					</div>
-					<div class="guest-field">
-						<label for="gc-phone">{{ _("Phone (optional)") }}</label>
-						<input id="gc-phone" name="phone" type="tel" autocomplete="tel">
-					</div>
-
-					<div id="guest-checkout-error" class="guest-checkout-error" hidden></div>
-					<button type="submit" class="glia-btn guest-checkout-submit">{{ _("Continue to payment") }}</button>
-				</form>
+				</aside>
 			</div>
 		</div>
 	</div>
