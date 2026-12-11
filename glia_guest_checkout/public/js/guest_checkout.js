@@ -129,6 +129,13 @@
 				setCount(cart.count);
 				var badge = document.querySelector(".cart-count, .badge.cart-count, [data-cart-count]");
 				if (badge) badge.textContent = String(cart.count);
+				// From a product page, go straight to the cart (Shopify's next
+				// step); on the cart/checkout screens keep the shopper in place.
+				var path = window.location.pathname;
+				if (path !== "/guest_cart" && path !== "/checkout" && path !== "/cart") {
+					window.location.href = "/guest_cart";
+					return cart;
+				}
 				showToast("Added to your cart", { href: "/guest_cart", linkText: "View cart" });
 				return cart;
 			});
