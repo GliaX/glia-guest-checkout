@@ -259,7 +259,9 @@ def add_item(item_code, qty=1, additional_notes=None, amount=None):
 			"items",
 			{
 				"item_code": item_code,
-				"item_name": web_item.item_name or item.item_name,
+				# Prefer the variant's own name ("... - Red / Preassembled");
+				# web_item is the template's Website Item for variant items.
+				"item_name": item.item_name or web_item.item_name,
 				"qty": qty,
 				"rate": rate,
 				"warehouse": valid_warehouse(web_item.website_warehouse),
