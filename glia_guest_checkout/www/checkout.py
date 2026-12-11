@@ -40,6 +40,7 @@ def _get_context(context):
 	user = frappe.session.user
 	if user and user != "Guest":
 		context.prefill_email = user
+		context.fixed_email = user
 		name = (
 			frappe.db.get_value("User", user, "full_name")
 			or frappe.db.get_value("Contact", {"user": user}, "full_name")

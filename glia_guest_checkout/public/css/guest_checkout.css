@@ -109,3 +109,7 @@
 	.store-checkout-layout { grid-template-columns: 1fr; }
 	.store-steps { gap: 16px; }
 }
+
+/* signed-in shoppers check out with their account email */
+.guest-field input.is-fixed { background: var(--glia-cream); color: var(--glia-ink-3); cursor: default; }
+.guest-field-note { margin: 7px 0 0; font-size: 13px; color: var(--glia-ink-3); }

@@ -252,7 +252,16 @@
 				.then(function (result) { window.location.href = result.payment_url; })
 				.catch(function (error) {
 					if (button) { button.disabled = false; button.textContent = "Continue to payment"; }
-					if (errorBox) { errorBox.hidden = false; errorBox.textContent = error.message; }
+					if (!errorBox) return;
+					errorBox.hidden = false;
+					errorBox.textContent = error.message;
+					// An account email must sign in before checking out.
+					if (/log in/i.test(error.message || "")) {
+						var link = document.createElement("a");
+						link.href = "/login?redirect-to=" + encodeURIComponent("/checkout");
+						link.textContent = " Log in";
+						errorBox.appendChild(link);
+					}
 				});
 		});
 	}

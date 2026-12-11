@@ -48,6 +48,24 @@ def _customer_linked_contact(email):
 	return None
 
 
+def _require_allowed_email(email):
+	"""Email policy at checkout.
+
+	Signed-in shoppers check out with their account email (the posted value is
+	ignored). A guest may use any email that has no account — including one used
+	for an earlier guest purchase; but an email that belongs to a registered User
+	must log in first, so orders are not filed under the wrong identity.
+	"""
+	user = frappe.session.user
+	if user and user != "Guest":
+		return user
+	if frappe.db.exists("User", email):
+		frappe.throw(
+			"This email address belongs to an account. Please log in to check out."
+		)
+	return email
+
+
 def _website_email(customer_name, email):
 	contact = _customer_linked_contact(email)
 
@@ -182,6 +200,7 @@ def place_order(data):
 	email = (data.email or "").strip()
 	full_name = (data.full_name or "").strip()
 	validate_email_address(email, throw=True)
+	email = _require_allowed_email(email)
 	if not full_name:
 		full_name = email.split("@")[0]
 	# Gifts need no shipping address at all; merchandise does, because it also

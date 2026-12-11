@@ -18,7 +18,12 @@
 
 				<div class="guest-field">
 					<label for="gc-email">{{ _("Email") }}</label>
+					{% if fixed_email %}
+					<input id="gc-email" name="email" type="email" required value="{{ fixed_email }}" readonly class="is-fixed" autocomplete="email">
+					<p class="guest-field-note">{{ _("Signed in as {0}. This email is fixed for your order.").format(fixed_email) }}</p>
+					{% else %}
 					<input id="gc-email" name="email" type="email" required value="{{ prefill_email or '' }}" autocomplete="email">
+					{% endif %}
 				</div>
 				<div class="guest-field">
 					<label for="gc-name">{{ _("Full name") }}</label>
