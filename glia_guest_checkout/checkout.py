@@ -15,9 +15,41 @@ from glia_guest_checkout.cart import _open_cart, set_cart_cookie, valid_warehous
 from glia_guest_checkout.taxes import (apply_to_sales_order, is_taxable, normalize_country, normalize_state)
 
 
+def _ensure_contact_linked(contact, customer, email):
+	"""Make sure `contact` can be the contact_person for `customer`.
+
+	Contacts can exist without a Customer link (or for another customer); ERPNext
+	then refuses the quotation with "Contact Person does not belong to the …".
+	Append the customer link (and the email, if this contact doesn't carry it).
+	"""
+	has_email = any(row.email_id == email for row in contact.get("email_ids", []))
+	if not has_email:
+		contact.append("email_ids", {"email_id": email})
+	linked = any(
+		link.link_doctype == "Customer" and link.link_name == customer.name
+		for link in contact.get("links", [])
+	)
+	if not linked:
+		contact.append("links", {"link_doctype": "Customer", "link_name": customer.name})
+	if not has_email or not linked:
+		contact.flags.ignore_permissions = True
+		contact.save(ignore_permissions=True)
+	return contact
+
+
+def _customer_linked_contact(email):
+	"""First contact carrying this email that already links a Customer."""
+	parents = frappe.get_all("Contact Email", filters={"email_id": email}, pluck="parent")
+	for name in parents:
+		contact = frappe.get_doc("Contact", name)
+		for link in contact.get("links", []):
+			if link.link_doctype == "Customer":
+				return contact
+	return None
+
+
 def _website_email(customer_name, email):
-	contact_name = frappe.db.get_value("Contact Email", {"email_id": email}, "parent")
-	contact = frappe.get_doc("Contact", contact_name) if contact_name else None
+	contact = _customer_linked_contact(email)
 
 	if contact:
 		for link in contact.get("links", []):
@@ -30,7 +62,7 @@ def _website_email(customer_name, email):
 			customer = frappe.get_doc("Customer", customer_name_by_email)
 			if not contact:
 				contact = _make_contact(customer, email)
-			return customer, contact
+			return customer, _ensure_contact_linked(contact, customer, email)
 
 	webshop = frappe.get_cached_doc("Webshop Settings")
 	customer = frappe.new_doc("Customer")
@@ -48,7 +80,7 @@ def _website_email(customer_name, email):
 	customer.insert(ignore_permissions=True)
 
 	contact = _make_contact(customer, email)
-	return customer, contact
+	return customer, _ensure_contact_linked(contact, customer, email)
 
 
 def _make_contact(customer, email, full_name=None):
