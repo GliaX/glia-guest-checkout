@@ -248,10 +248,12 @@ def place_order(data):
 		sales_order.insert(ignore_permissions=True)
 		sales_order.submit()
 
-		# A custom gift must never be paid at the catalogue price of the base variant.
-		if flt(cart.total) and abs(flt(sales_order.grand_total) - flt(cart.total)) > 0.01:
+		# A custom gift must never be paid at the catalogue price of the base
+		# variant. Compare the pre-tax net (taxes legitimately raise grand_total).
+		if flt(cart.total) and abs(flt(sales_order.net_total) - flt(cart.total)) > 0.01:
 			frappe.log_error(
-				f"Order {sales_order.name} total {sales_order.grand_total} != cart {cart.total}",
+				f"Order {sales_order.name} net {sales_order.net_total} != cart {cart.total} "
+				f"(grand total {sales_order.grand_total})",
 				"Guest checkout amount mismatch",
 			)
 			frappe.throw("We could not confirm your amount. Please try again or email info@glia.org.")
