@@ -142,6 +142,11 @@ def place_order(data):
 	if not cart or not cart.get("items"):
 		frappe.throw("Your cart is empty.")
 
+	# A product can be marked sold out after it was added to the cart.
+	for line in cart.get("items", []):
+		if frappe.db.get_value("Website Item", {"item_code": line.item_code}, "sold_out"):
+			frappe.throw(f"{line.item_name or line.item_code} is sold out.")
+
 	email = (data.email or "").strip()
 	full_name = (data.full_name or "").strip()
 	validate_email_address(email, throw=True)

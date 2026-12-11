@@ -234,6 +234,10 @@ def add_item(item_code, qty=1, additional_notes=None, amount=None):
 	web_item = _web_item(item_code)
 	if not web_item or not frappe.db.get_value("Website Item", web_item.name, "published"):
 		frappe.throw("That product is not available in the shop.")
+	# Website Item → Sold Out (upstream frappe/webshop#429). Guests use this app's
+	# own cart, so the webshop cart guard does not cover them.
+	if frappe.db.get_value("Website Item", web_item.name, "sold_out"):
+		frappe.throw(f"{item.item_name} is sold out.")
 
 	qty = max(1, cint(qty))
 	cart = _open_cart(create=True)
@@ -360,6 +364,8 @@ def update_item(item_code, qty):
 	line = next((row for row in cart.items if row.item_code == item_code), None)
 	if not line:
 		return cart_to_dict(cart)
+	if qty > cint(line.qty) and frappe.db.get_value("Website Item", {"item_code": item_code}, "sold_out"):
+		frappe.throw(f"{line.item_name or item_code} is sold out.")
 	_set_line(line, qty, line.rate or item_rate(item_code, cart.currency))
 	count = _recalculate(cart)
 	cart.flags.ignore_permissions = True
