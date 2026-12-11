@@ -17,6 +17,14 @@ PROVINCES = [
 
 
 def get_context(context):
+	try:
+		_get_context(context)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "checkout page")
+		raise
+
+
+def _get_context(context):
 	context.no_cache = 1
 	context.title = "Checkout"
 
@@ -56,7 +64,7 @@ def _shipping_options(needs_shipping):
 		"Shipping Rule",
 		filters={"disabled": 0},
 		fields=["name", "shipping_rule_name", "shipping_amount"],
-		limit_page_length=5,
+		limit=5,
 	)
 	if rules:
 		return [
