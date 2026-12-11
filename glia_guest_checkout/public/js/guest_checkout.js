@@ -136,7 +136,8 @@
 
 	function bindAddToCart() {
 		document.addEventListener("click", function (event) {
-			if (!isGuest()) return;
+			// One store cart for everyone: signed-in shoppers use the same
+			// session-scoped cart, so the webshop cart is not used for checkout.
 			var button = event.target.closest(".btn-add-to-cart, .btn-add-to-cart-list");
 			if (!button) return;
 			var itemCode = button.getAttribute("data-item-code");
@@ -258,7 +259,6 @@
 
 	function boot() {
 		window.__guestCheckoutBoot = (window.__guestCheckoutBoot || 0) + 1;
-		if (!isGuest()) return;
 		rewriteCartLinks();
 		if (!window.__guestCheckoutBound) {
 			window.__guestCheckoutBound = true;
