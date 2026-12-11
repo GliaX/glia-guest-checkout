@@ -32,6 +32,19 @@ def get_guest_cart():
 
 
 @frappe.whitelist(allow_guest=True)
+def csrf_token():
+	"""Return a CSRF token for this guest session.
+
+	Website pages render `frappe.csrf_token = "None"` for guests, so the
+	cart's POSTs were rejected with 403 and every guest add-to-cart click
+	silently did nothing. The token is generated on demand for the session.
+	"""
+	from frappe.sessions import get_csrf_token
+
+	return get_csrf_token()
+
+
+@frappe.whitelist(allow_guest=True)
 def add_to_cart(item_code, qty=1):
 	_require_guest()
 	return add_item(item_code, qty)

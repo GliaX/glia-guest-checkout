@@ -5,7 +5,27 @@
 	}
 
 	function csrf() {
-		return (window.frappe && frappe.csrf_token) || "None";
+		var token = (window.frappe && frappe.csrf_token) || "";
+		return token && token !== "None" ? token : "";
+	}
+
+	// Website pages render frappe.csrf_token = "None" for guests, which makes
+	// every POST fail with 403. Ask the app for a session token once.
+	function token() {
+		var existing = csrf();
+		if (existing) return Promise.resolve(existing);
+		if (!window.__gliaCsrfToken) {
+			window.__gliaCsrfToken = fetch("/api/method/glia_guest_checkout.api.csrf_token", {
+				credentials: "same-origin"
+			}).then(function (response) {
+				return response.json();
+			}).then(function (data) {
+				var tok = data && data.message;
+				if (window.frappe) frappe.csrf_token = tok;
+				return tok;
+			});
+		}
+		return window.__gliaCsrfToken;
 	}
 
 	function call(method, args) {
@@ -13,14 +33,16 @@
 		Object.keys(args || {}).forEach(function (key) {
 			if (args[key] !== undefined && args[key] !== null) body.append(key, args[key]);
 		});
-		return fetch("/api/method/" + method, {
-			method: "POST",
-			credentials: "same-origin",
-			headers: {
-				"Content-Type": "application/x-www-form-urlencoded",
-				"X-Frappe-CSRF-Token": csrf()
-			},
-			body: body.toString()
+		return token().then(function (tok) {
+			return fetch("/api/method/" + method, {
+				method: "POST",
+				credentials: "same-origin",
+				headers: {
+					"Content-Type": "application/x-www-form-urlencoded",
+					"X-Frappe-CSRF-Token": tok
+				},
+				body: body.toString()
+			});
 		}).then(function (response) {
 			return response.json().then(function (data) {
 				if (data.exc || data._server_messages) {
